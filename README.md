@@ -1,6 +1,6 @@
 # Carlos Hoyos (`@CarlosHoyosV`)
 
-**Mechanical Engineer | Parametric CAD/CAM, Structural FEA & Engineering Automation**
+**Mechanical Engineer | CAD Design, Structural FEA & Engineering Automation**
 
 IPN ESIME Azcapotzalco (Mexico City) · Academic Exchange at Universidad Politécnica de Madrid (UPM - ETSII) · Bilingual (Spanish Native / English C1)
 
@@ -10,9 +10,9 @@ IPN ESIME Azcapotzalco (Mexico City) · Academic Exchange at Universidad Polité
 
 I design, validate, and document mechanical components and structural assemblies, combining classical mechanical engineering with automated CAD/CAE workflows in Python.
 
-* **CAD & Neutral Industry Deliverables:** Parametric 3D modeling and 2D technical drafting in **AutoCAD** and **FreeCAD**, delivering manufacturing-ready neutral files (`.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`), Bills of Materials (BOM), and GD&T documentation.
+* **CAD & Manufacturing Deliverables:** Parametric 3D modeling and 2D technical drafting in **AutoCAD** and **FreeCAD**, delivering industry-standard files (`.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`), Bills of Materials (BOM), and GD&T documentation.
 * **Structural Simulation & Optimization:** Finite Element Analysis (CalculiX `ccx`, Gmsh, ANSYS Structural) and Bi-directional Evolutionary Structural Optimization (BESO) focused on stiffness-to-weight efficiency and Factor of Safety verification.
-* **Engineering Automation & Technical Publishing:** Custom Python pipelines for headless CAD/FEA execution, computer vision kinematics, and single-source LaTeX documentation compliant with **NOM-008-SE-2021** metrology standards.
+* **Engineering Automation & Technical Publishing:** Custom Python pipelines for automated CAD/FEA scripting, computer vision kinematics, and single-source LaTeX documentation compliant with **NOM-008-SE-2021** metrology standards.
 
 ---
 
@@ -23,7 +23,7 @@ I design, validate, and document mechanical components and structural assemblies
 | **CAD & Drafting** | AutoCAD (2D/3D), FreeCAD (PartDesign, Assembly, Python API) |
 | **Industry Deliverables** | `.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`, GD&T Drawings, BOMs |
 | **CAE & Simulation** | FreeCAD FEM (CalculiX `ccx`, Gmsh), ANSYS Structural FEA, BESO Topology Optimization |
-| **Programming & Automation** | Python (NumPy, SciPy, Pandas), Headless CAD/FEA Pipelines, MCP Integration, Git/GitHub Actions |
+| **Programming & Automation** | Python (NumPy, SciPy, Pandas), Automated CAD/FEA Scripting (Python), Git/GitHub Actions |
 | **Technical Documentation** | LaTeX (XeLaTeX, `siunitx`), Markdown, Vector Technical Schematics |
 
 ---
@@ -31,7 +31,7 @@ I design, validate, and document mechanical components and structural assemblies
 ## Featured Engineering Work
 
 ### 1. [cad-engineering-portfolio](https://github.com/CarlosHoyosV/cad-engineering-portfolio) — Interactive 3D CAD & FEA Case Studies
-Parametric mechanical and structural case studies built from engineering specifications, with automated neutral exports (`.STEP`, `.DXF`, `.STL`), structural FEA validation, and an interactive browser-based 3D viewer.
+Parametric mechanical and structural case studies built from engineering specifications, with standard CAD exports (`.STEP`, `.DXF`, `.STL`), structural FEA validation, and an interactive browser-based 3D viewer.
 
 * **Live 3D Portfolio Viewer:** [carloshoyosv.github.io/cad-engineering-portfolio](https://carloshoyosv.github.io/cad-engineering-portfolio/)
 * **Case Study 01:** Parametric Cantilever Jib Crane — AISI A36 structural steel, analytical + CalculiX FEA verification, Factor of Safety and mass-efficiency comparison.
@@ -41,7 +41,7 @@ Parametric mechanical and structural case studies built from engineering specifi
 ## Background & Research
 
 * **International Symposium Presenter:** Presented structural generative design research at the *1st International Symposium of IPN Students in the UK*, Queen Mary University of London (QMUL), 2024.
-* **Development Model (Iceberg Workflow):** Proprietary industrial work, thesis manuscripts, and private engineering tools are versioned in private repositories; public repositories contain sanitized, reproducible engineering deliverables and open-source tooling.
+* **Repository Scope:** Public repositories highlight reproducible engineering work; ongoing thesis manuscripts and private tools remain private.
 
 ---
 
