@@ -36,6 +36,13 @@ Parametric mechanical and structural case studies built from engineering specifi
 * **Live 3D Portfolio Viewer:** [carloshoyosv.github.io/cad-engineering-portfolio](https://carloshoyosv.github.io/cad-engineering-portfolio/)
 * **Case Study 01:** Parametric Cantilever Jib Crane — AISI A36 structural steel, analytical + CalculiX FEA verification, Factor of Safety and mass-efficiency comparison.
 
+### 2. [bolted-joint-design-engine](https://github.com/CarlosHoyosV/bolted-joint-design-engine) — Parametric Fastener Selection, CAD & 3-Level FEA
+Deterministic Python engineering pipeline for ISO 261/262 × ISO 898-1 fastener selection, CIELAB-verified SVG/TikZ diagrams, FreeCAD 3D CAD exports (`.STEP`, `.DXF`, `.STL`), and 3-level CalculiX FEA verification (Analytical + Linear Elastic + Nonlinear Contact & Thermal Preload).
+
+* **Case Study 01:** Axial-Loaded Bolted Joint — 46-candidate ISO matrix, $30^\circ$ Rotscher pressure cones, nonlinear contact separation curve.
+* **Case Study 02:** Eccentric Wall-Mounted 3-Bolt Bracket — Friction-carried (Mode A) vs. eccentric shear (Mode B) with $\mu = 0.40$ vs. $\mu = 0.01$ slip FEA.
+* **Case Study 03:** Fatigue-Loaded Multi-Material Pressure Flange — Goodman/Gerber/ASME/Langer fatigue verification and soft-gasket stiffness collapse FEA.
+
 ---
 
 ## Background & Research
