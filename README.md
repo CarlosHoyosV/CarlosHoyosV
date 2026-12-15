@@ -11,7 +11,7 @@ IPN ESIME Azcapotzalco (Mexico City) · Academic Exchange at Universidad Polité
 I design, validate, and document mechanical components and structural assemblies, combining classical mechanical engineering with automated CAD/CAE workflows in Python.
 
 * **CAD & Manufacturing Deliverables:** Parametric 3D modeling and 2D technical drafting in **AutoCAD** and **FreeCAD**, delivering industry-standard files (`.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`), Bills of Materials (BOM), and GD&T documentation.
-* **Structural Simulation & Optimization:** Finite Element Analysis (CalculiX `ccx`, Gmsh, ANSYS Structural) and Bi-directional Evolutionary Structural Optimization (BESO) focused on stiffness-to-weight efficiency and Factor of Safety verification.
+* **Structural Simulation & Optimization:** Finite Element Analysis (CalculiX `ccx`, Gmsh, ANSYS Structural) and Structural Topology Optimization focused on stiffness-to-weight efficiency, CNC manufacturability, and Factor of Safety verification.
 * **Engineering Automation & Technical Publishing:** Custom Python pipelines for automated CAD/FEA scripting, computer vision kinematics, and single-source LaTeX documentation compliant with **NOM-008-SE-2021** metrology standards.
 
 ---
@@ -22,7 +22,7 @@ I design, validate, and document mechanical components and structural assemblies
 | :--- | :--- |
 | **CAD & Drafting** | AutoCAD (2D/3D), FreeCAD (PartDesign, Assembly, Python API) |
 | **Industry Deliverables** | `.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`, GD&T Drawings, BOMs |
-| **CAE & Simulation** | FreeCAD FEM (CalculiX `ccx`, Gmsh), ANSYS Structural FEA, BESO Topology Optimization |
+| **CAE & Simulation** | FreeCAD FEM (CalculiX `ccx`, Gmsh), ANSYS Structural FEA, Structural Topology Optimization |
 | **Programming & Automation** | Python (NumPy, SciPy, Pandas), Automated CAD/FEA Scripting (Python), Git/GitHub Actions |
 | **Technical Documentation** | LaTeX (XeLaTeX, `siunitx`), Markdown, Vector Technical Schematics |
 
@@ -47,8 +47,8 @@ Deterministic Python engineering pipeline for ISO 261/262 × ISO 898-1 fastener 
 
 ## Background & Research
 
-* **International Symposium Presenter:** Presented structural generative design research at the *1st International Symposium of IPN Students in the UK*, Queen Mary University of London (QMUL), 2024.
-* **Repository Scope:** Public repositories highlight reproducible engineering work; ongoing thesis manuscripts and private tools remain private.
+* **International Symposium Presenter:** Presented structural topology optimization research at the *1st International Symposium of IPN Students in the UK*, Queen Mary University of London (QMUL), 2024.
+* **Repository Scope:** Public repositories highlight reproducible, standards-based engineering benchmarks and CAD/FEA deliverables; proprietary R&D and internal engineering tools remain private.
 
 ---
 
@@ -59,6 +59,6 @@ Deterministic Python engineering pipeline for ISO 261/262 × ISO 898-1 fastener 
 
 Ingeniero Mecánico por el Instituto Politécnico Nacional (ESIME Azcapotzalco) con intercambio académico en la Universidad Politécnica de Madrid (UPM - ETSII). Bilingüe (Español nativo / Inglés C1).
 
-Especializado en diseño mecánico paramétrico y dibujo técnico (**AutoCAD 2D/3D** y **FreeCAD**), análisis estructural por elementos finitos (**CalculiX**, **ANSYS**, optimización topológica **BESO**) y automatización de flujos de ingeniería en **Python**. Todos los entregables CAD se generan en formatos estándar de la industria (`.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`) listos para manufactura o interoperabilidad con cualquier suite comercial.
+Especializado en diseño mecánico paramétrico y dibujo técnico (**AutoCAD 2D/3D** y **FreeCAD**), análisis estructural por elementos finitos (**CalculiX**, **ANSYS**, **optimización topológica estructural**) y automatización de flujos de ingeniería en **Python**. Todos los entregables CAD se generan en formatos estándar de la industria (`.STEP`, `.IGES`, `.DWG`, `.DXF`, `.STL`) listos para manufactura o interoperabilidad con cualquier suite comercial.
 
 </details>
