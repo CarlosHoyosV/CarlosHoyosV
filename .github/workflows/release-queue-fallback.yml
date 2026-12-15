@@ -1,0 +1,219 @@
+name: Release Queue Fallback
+
+on:
+  schedule:
+    # 22:00 CST (America/Mexico_City, UTC-6 year-round)
+    - cron: '0 4 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Preview eligible PR without merging'
+        required: true
+        type: boolean
+        default: true
+      force_merge:
+        description: 'Ignore today CST commit check and test queue selection'
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  release-queue-fallback:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check today CST activity and merge oldest green release-queue PR
+        env:
+          RELEASE_QUEUE_PAT: ${{ secrets.RELEASE_QUEUE_PAT }}
+          RELEASE_QUEUE_ENABLED: ${{ vars.RELEASE_QUEUE_ENABLED }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_FORCE_MERGE: ${{ inputs.force_merge }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import sys
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          from datetime import datetime, timedelta, timezone
+
+          OWNER = "CarlosHoyosV"
+          QUEUE_LABEL = "release-queue"
+          REPOS = [
+              "bolted-joint-design-engine",
+              "fea-verification-and-mesh-benchmarks",
+              "cad-engineering-portfolio",
+              "applied-engineering-math",
+              "CarlosHoyosV",
+          ]
+
+          event_name = os.environ.get("GITHUB_EVENT_NAME", "")
+          enabled = os.environ.get("RELEASE_QUEUE_ENABLED", "").strip().lower() == "true"
+          token = os.environ.get("RELEASE_QUEUE_PAT", "").strip()
+          dry_run = (
+              os.environ.get("INPUT_DRY_RUN", "false").strip().lower() == "true"
+              if event_name == "workflow_dispatch"
+              else False
+          )
+          force_merge = (
+              os.environ.get("INPUT_FORCE_MERGE", "false").strip().lower() == "true"
+              if event_name == "workflow_dispatch"
+              else False
+          )
+
+          if event_name == "schedule" and not enabled:
+              print("Scheduled auto-merge is paused (set repository variable RELEASE_QUEUE_ENABLED=true to enable).")
+              sys.exit(0)
+
+          if not token:
+              print("RELEASE_QUEUE_PAT secret is not configured yet. Setup steps:")
+              print("1. Create a Fine-Grained PAT scoped to the 5 portfolio repos with:")
+              print("   - Contents: Read and write")
+              print("   - Pull requests: Read and write")
+              print("   - Checks / Commit statuses: Read-only")
+              print("2. Save it as repository secret RELEASE_QUEUE_PAT in CarlosHoyosV/CarlosHoyosV.")
+              print("3. Set repository variable RELEASE_QUEUE_ENABLED=true when ready for unattended runs.")
+              sys.exit(0)
+
+          def api_request(method, url, payload=None):
+              headers = {
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "CarlosHoyosV-release-queue-fallback",
+              }
+              data = None
+              if payload is not None:
+                  data = json.dumps(payload).encode("utf-8")
+                  headers["Content-Type"] = "application/json"
+              req = urllib.request.Request(url, data=data, headers=headers, method=method)
+              try:
+                  with urllib.request.urlopen(req, timeout=20) as resp:
+                      body = resp.read().decode("utf-8")
+                      return resp.status, json.loads(body) if body else {}
+              except urllib.error.HTTPError as exc:
+                  err_body = exc.read().decode("utf-8", errors="replace")
+                  return exc.code, {"error": err_body}
+
+          now_cst = datetime.now(timezone.utc) - timedelta(hours=6)
+          today_cst = now_cst.strftime("%Y-%m-%d")
+          since_iso = f"{today_cst}T00:00:00-06:00"
+          until_iso = f"{today_cst}T23:59:59-06:00"
+
+          def has_contributions_today():
+              graphql_query = {
+                  "query": (
+                      "query($login: String!, $from: DateTime!, $to: DateTime!) {"
+                      "  user(login: $login) {"
+                      "    contributionsCollection(from: $from, to: $to) {"
+                      "      totalCommitContributions"
+                      "      restrictedContributionsCount"
+                      "    }"
+                      "  }"
+                      "}"
+                  ),
+                  "variables": {
+                      "login": OWNER,
+                      "from": since_iso,
+                      "to": until_iso,
+                  },
+              }
+              status, gdata = api_request("POST", "https://api.github.com/graphql", graphql_query)
+              if status == 200 and "data" in gdata and gdata["data"].get("user"):
+                  cc = gdata["data"]["user"]["contributionsCollection"]
+                  total = int(cc.get("totalCommitContributions", 0)) + int(cc.get("restrictedContributionsCount", 0))
+                  if total > 0:
+                      print(f"GraphQL reports {total} contribution(s) for {today_cst} CST.")
+                      return True
+
+              params = urllib.parse.urlencode({"author": OWNER, "since": since_iso, "until": until_iso, "per_page": 5})
+              for repo in REPOS:
+                  st, commits = api_request("GET", f"https://api.github.com/repos/{OWNER}/{repo}/commits?{params}")
+                  if st == 200 and isinstance(commits, list) and len(commits) > 0:
+                      print(f"REST commits check found {len(commits)} commit(s) today in {repo}.")
+                      return True
+              return False
+
+          if not force_merge and has_contributions_today():
+              print(f"Activity already recorded for {today_cst} CST. Skipping fallback merge.")
+              sys.exit(0)
+
+          def ci_is_green(repo, sha):
+              st_runs, runs_data = api_request("GET", f"https://api.github.com/repos/{OWNER}/{repo}/commits/{sha}/check-runs")
+              if st_runs == 200:
+                  for run in runs_data.get("check_runs", []):
+                      if run.get("status") != "completed":
+                          return False, f"check-run '{run.get('name')}' status={run.get('status')}"
+                      if run.get("conclusion") not in ("success", "neutral", "skipped"):
+                          return False, f"check-run '{run.get('name')}' conclusion={run.get('conclusion')}"
+
+              st_comb, comb_data = api_request("GET", f"https://api.github.com/repos/{OWNER}/{repo}/commits/{sha}/status")
+              if st_comb == 200:
+                  total_count = int(comb_data.get("total_count", 0))
+                  state = comb_data.get("state", "")
+                  if total_count > 0 and state in ("failure", "error", "pending"):
+                      return False, f"combined status state={state}"
+
+              return True, "ok"
+
+          candidates = []
+          for priority_idx, repo in enumerate(REPOS):
+              st, prs = api_request("GET", f"https://api.github.com/repos/{OWNER}/{repo}/pulls?state=open&base=main&per_page=30")
+              if st == 404:
+                  print(f"[INFO] Repo {OWNER}/{repo} not found yet; skipping.")
+                  continue
+              if st != 200 or not isinstance(prs, list):
+                  print(f"[WARN] Could not list PRs for {OWNER}/{repo} (HTTP {st}).")
+                  continue
+              for pr in prs:
+                  if pr.get("draft"):
+                      continue
+                  labels = {lbl.get("name", "") for lbl in pr.get("labels", [])}
+                  if QUEUE_LABEL not in labels:
+                      continue
+                  candidates.append((pr.get("created_at", ""), priority_idx, repo, pr))
+
+          if not candidates:
+              print(f"No open non-draft PRs labeled '{QUEUE_LABEL}' found across portfolio repos.")
+              sys.exit(0)
+
+          candidates.sort(key=lambda item: (item[0], item[1]))
+
+          selected = None
+          for _, _, repo, pr in candidates:
+              sha = pr["head"]["sha"]
+              ok, reason = ci_is_green(repo, sha)
+              if not ok:
+                  print(f"[SKIP] {repo}#{pr['number']} ({pr['title']}): {reason}")
+                  continue
+              selected = (repo, pr)
+              break
+
+          if not selected:
+              print("Queued PRs exist, but none currently have green CI checks.")
+              sys.exit(0)
+
+          repo, pr = selected
+          number = pr["number"]
+          title = pr["title"]
+
+          if dry_run:
+              print(f"[DRY RUN] Would merge {OWNER}/{repo}#{number}: {title}")
+              sys.exit(0)
+
+          st_merge, merge_resp = api_request(
+              "PUT",
+              f"https://api.github.com/repos/{OWNER}/{repo}/pulls/{number}/merge",
+              {"merge_method": "squash", "commit_title": f"{title} (#{number})"},
+          )
+          if st_merge in (200, 201):
+              print(f"[MERGED] {OWNER}/{repo}#{number}: {title} | sha={merge_resp.get('sha', 'n/a')}")
+              sys.exit(0)
+
+          print(f"[ERROR] Failed to merge {OWNER}/{repo}#{number} (HTTP {st_merge}): {merge_resp}")
+          sys.exit(1)
+          PY
